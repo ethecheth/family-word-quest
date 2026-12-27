@@ -1,0 +1,18 @@
+# ระบบปฏิบัติการ
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# เอดิเตอร์
+.vscode/
+.idea/
+*.swp
+*~
+
+# เครื่องมือ Node (ถ้าใช้รันเซิร์ฟเวอร์ทดสอบ)
+node_modules/
+npm-debug.log*
+
+# ไฟล์ชั่วคราว
+*.log
+.env
