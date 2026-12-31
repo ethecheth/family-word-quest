@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เกาะคำศัพท์</title>
-<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาอังกฤษแบบผ่านด่านสำหรับเด็กประถมและครอบครัว เล่นบนมือถือได้ ผู้เล่นเดินทางผ่าน 8 เกาะ 24 ด่าน ดูบัตรคำ ฟังเสียงอ่านคำและประโยค แล้วตอบคำถามแบบฟังเลือกคำ แปลความหมาย สะกดคำ เติมคำในประโยค และเรียงประโยค มีหัวใจ ดาว และนกฮูกเป็นตัวนำทาง คล้ายแอปเรียนภาษาแบบเกม">
+<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาอังกฤษแบบผ่านด่านสำหรับเด็กประถมและครอบครัว เล่นบนมือถือได้ ผู้เล่นเดินทางผ่าน 8 เกาะ 24 ด่าน ดูบัตรคำ ฟังเสียงอ่านคำและประโยค แล้วตอบคำถามแบบฟังเลือกคำ แปลความหมาย สะกดคำ เติมคำ และเรียงประโยค มีภารกิจรายวันกับไฟต่อเนื่อง และรอบทบทวนคำที่เคยตอบผิดในวันถัดไป มีหัวใจ ดาว และนกฮูกเป็นตัวนำทาง คล้ายแอปเรียนภาษาแบบเกม">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +53,18 @@ svg{display:block}
 .stars{display:flex;gap:2px;height:18px}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .foot{color:var(--soft);font-size:14px;text-align:center;padding:10px 0 30px}
+.daily{background:var(--card);border-radius:22px;margin:14px 0;padding:16px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:12px}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.dh h2{font-size:22px;line-height:1.1}.dh p{color:var(--soft);font-size:15px}
+.flame{display:flex;flex-direction:column;align-items:center;font-family:Mitr,sans-serif;font-size:20px;line-height:1;width:58px}
+.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ms li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:16px}
+.ms .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.ms li.ok .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.ms li.ok span:nth-child(2){color:var(--soft)}
+.ms small{color:var(--soft);font-family:Mitr,sans-serif;font-size:15px}
+.daily .note{color:var(--soft);font-size:14px}
+.cel{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,#ff8a00 16%,transparent);border-radius:16px;padding:10px 16px;font-family:Mitr,sans-serif;font-size:18px;text-align:start}
 /* game screens */
 .bar{display:flex;align-items:center;gap:10px;padding:12px 0}
 .bar .x{width:44px;padding:0;background:transparent;font-size:26px;line-height:1}
@@ -219,6 +231,56 @@ let S,run=null;
 const P=()=>S.players[S.cur];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+const KEYOF=new Map();W.forEach((w,wi)=>w.w.forEach((x,n)=>KEYOF.set(x,wi+':'+n)));
+const byKey=k=>{const[wi,n]=k.split(':').map(Number);const w=W[wi];return w&&w.w[n]?{x:w.w[n],all:w.w}:null};
+const GAP=[1,3,7],GOAL=15;
+function fix(p){
+  if(!Array.isArray(p.stars))p.stars=[];
+  if(!p.miss||typeof p.miss!=='object')p.miss={};
+  for(const k of Object.keys(p.miss))if(!byKey(k))delete p.miss[k];
+  if(!p.streak)p.streak={n:0,last:'',best:0};
+  if(!p.day||p.day.date!==today())p.day={date:today(),correct:0,passed:0,done:false};
+  return p;
+}
+const dueKeys=p=>{const t=today();return Object.keys(p.miss).filter(k=>p.miss[k].due<=t)};
+const streakNow=p=>{const t=today();return(p.streak.last===t||p.streak.last===addDays(t,-1))?p.streak.n:0};
+function missions(p){
+  fix(p);const due=dueKeys(p).length;
+  return[
+    {t:`ตอบถูก ${GOAL} ข้อ`,v:Math.min(p.day.correct,GOAL),m:GOAL},
+    {t:'ผ่านด่านอย่างน้อย 1 ด่าน',v:Math.min(p.day.passed,1),m:1},
+    {t:due?`ทบทวนคำที่เคยตอบผิด (เหลือ ${due} คำ)`:'ไม่มีคำค้างทบทวน',v:due?0:1,m:1}];
+}
+function checkDay(p){
+  if(p.day.done||!missions(p).every(m=>m.v>=m.m))return false;
+  const t=today(),y=addDays(t,-1);
+  p.streak.n=p.streak.last===t?p.streak.n:(p.streak.last===y?p.streak.n+1:1);
+  p.streak.last=t;p.streak.best=Math.max(p.streak.best||0,p.streak.n);p.day.done=true;
+  return true;
+}
+function noteAnswer(q,right){
+  const p=fix(P()),k=KEYOF.get(q.x),t=today();
+  if(right)p.day.correct++;
+  if(k){
+    if(run.review){
+      if(right){const b=((p.miss[k]&&p.miss[k].box)||0)+1;if(b>=GAP.length)delete p.miss[k];else p.miss[k]={box:b,due:addDays(t,GAP[b])}}
+      else p.miss[k]={box:0,due:addDays(t,GAP[0])};
+    }else if(!right)p.miss[k]={box:0,due:addDays(t,GAP[0])};
+  }
+  save();
+}
+function review(){
+  const p=fix(P()),ks=sh(dueKeys(p)).slice(0,10);
+  if(!ks.length){mapView();return}
+  const types=['listen','en2th','th2en','spell','fill'];
+  run={i:-1,review:true,words:[],card:0,hearts:3,wrong:0,qi:0};
+  run.qs=ks.map(k=>{const{x,all}=byKey(k);return mk(pick(types.filter(t=>!fit[t]||fit[t](x))),x,all)});
+  quizView();if(run.qs[0].auto)say(run.qs[0].auto);
+}
 
 const OWL=(mood)=>`<svg class="owl" viewBox="0 0 160 150" aria-hidden="true">
 <ellipse cx="80" cy="142" rx="46" ry="6" fill="rgba(0,0,0,.18)"/>
@@ -235,6 +297,8 @@ ${mood==='sad'?'<path d="M50 66 q12 -8 24 0 M86 66 q12 -8 24 0" stroke="#1d1d1d"
 </svg>`;
 const STAR=(on,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#ffc531':'var(--lock)'}" stroke="${on?'#e0a000':'none'}" stroke-width="1"/></svg>`;
 const HEART=on=>`<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z" fill="${on?'#ff4d6d':'var(--lock)'}"/></svg>`;
+const FLAME=on=>`<svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2C22 12 34 16 34 28A14 14 0 0 1 6 28C6 20 11 16 13 10C15 15 17 16 18 17C19 12 18 7 20 2Z" fill="${on?'#ff7a00':'var(--lock)'}"/><path d="M20 20C22 25 27 27 27 32A7 7 0 0 1 13 32C13 28 16 26 17 23C18 25 19 26 20 26Z" fill="${on?'#ffd23f':'var(--line)'}"/></svg>`;
+const CHECK=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
 const SPK=`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
 const SNAIL=`<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="13" cy="12" r="6" fill="#b5651d"/><path d="M13 9a3 3 0 1 1-3 3" stroke="#ffe7b8" stroke-width="1.6" fill="none"/><path d="M2 18h18a2 2 0 0 0 0-3H7l-2-6" stroke="#5a3d00" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="5" cy="8" r="1.2" fill="#5a3d00"/></svg>`;
 
@@ -263,7 +327,7 @@ function totalStars(p){return p.stars.reduce((a,b)=>a+(b||0),0)}
 function unlocked(p,i){return i===0||(p.stars[i-1]||0)>0}
 function mapView(){
   run=null;
-  const p=P(),next=LV.findIndex((l,i)=>unlocked(p,i)&&!(p.stars[i]>0));
+  const p=fix(P()),ms=missions(p),sn=streakNow(p),due=dueKeys(p).length,later=Object.keys(p.miss).length-due,next=LV.findIndex((l,i)=>unlocked(p,i)&&!(p.stars[i]>0));
   app.innerHTML=`<section class="hero"><div class="wrap">
   <div><div class="players">${S.players.map((x,i)=>`<button class="chip${i===S.cur?' on':''}" data-act="pick" data-i="${i}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="addp">+ เพิ่มผู้เล่น</button></div>
   <h1>เกาะคำศัพท์</h1><p>ผ่านด่านไปทีละเกาะ ฟัง จำ แล้วตอบให้ถูก</p>
@@ -272,6 +336,9 @@ function mapView(){
   <svg class="wave" viewBox="0 0 400 34" preserveAspectRatio="none"><path d="M0 14 Q50 30 100 14 T200 14 T300 14 T400 14 V34 H0Z" fill="var(--bg)"/></svg></section>
   <div class="wrap">
   <div class="opts"><label><input type="checkbox" id="o-slow" ${S.slow?'checked':''}> อ่านช้าๆ</label><label><input type="checkbox" id="o-sfx" ${S.sfx?'checked':''}> เสียงเอฟเฟกต์</label>${S.players.length>1?`<button class="sec" data-act="delp" style="font-size:15px">ลบผู้เล่นนี้</button>`:''}</div>
+  <section class="daily"><div class="dh"><div class="flame">${FLAME(sn>0)}<span>${sn}</span></div><div><h2>ภารกิจวันนี้</h2><p>${p.day.done?`ทำครบแล้ว ไฟต่อเนื่อง ${sn} วัน พรุ่งนี้มาต่อไฟกันนะ`:sn?`ทำให้ครบ 3 ข้อเพื่อต่อไฟเป็น ${p.streak.last===today()?sn:sn+1} วัน`:'ทำให้ครบ 3 ข้อเพื่อจุดไฟวันแรก'}${p.streak.best>1?` · สถิติสูงสุด ${p.streak.best} วัน`:''}</p></div></div>
+  <ul class="ms">${ms.map(m=>`<li class="${m.v>=m.m?'ok':''}"><span class="ck">${m.v>=m.m?CHECK:''}</span><span>${m.t}</span><small>${m.m>1?m.v+'/'+m.m:''}</small></li>`).join('')}</ul>
+  ${due?`<button class="pri" data-act="review">ทบทวนคำที่ตอบผิด ${due} คำ</button>`:''}${later>0?`<p class="note">มีคำที่ตอบผิดรอทบทวนวันหลังอีก ${later} คำ</p>`:''}</section>
   ${W.map((w,wi)=>`<section class="isle" style="--c:${w.c}"><div class="ih"><div><h2>เกาะ${wi+1} ${w.n}</h2><p>${w.e}</p></div><button data-act="book" data-w="${wi}">ดูคำศัพท์</button></div>
   <div class="path">${[0,1,2].map(k=>{const i=wi*3+k,u=unlocked(p,i),st=p.stars[i]||0;return `<button class="node${u?'':' lock'}${i===next?' next':''}" data-act="play" data-i="${i}" ${u?'':'disabled'} aria-label="ด่าน ${i+1}"><span class="dot">${u?(k===2?'บอส':k+1):'<svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>'}</span><span class="stars">${[1,2,3].map(n=>STAR(n<=st)).join('')}</span><small>${k===2?'รวม 10 คำ':k===0?'คำ 1–5':'คำ 6–10'}</small></button>`}).join('')}</div></section>`).join('')}
   <p class="foot">ความคืบหน้าเก็บไว้ในเครื่องนี้ ผู้เล่นแต่ละคนมีดาวของตัวเอง</p></div>`;
@@ -342,7 +409,7 @@ function quizView(){
     <div class="row"><button class="sec" data-act="undo" ${q.pick.length&&!q.locked?'':'disabled'}>ลบตัวสุดท้าย</button>${!isS?`<button class="pri" data-act="check" ${q.pick.length===q.tiles.length&&!q.locked?'':'disabled'}>ตรวจคำตอบ</button>`:''}</div>`;
   }
   const opts=q.opts?`<div class="grid">${q.opts.map((o,j)=>`<button class="op${q.locked?(o===q.ans?' good':(j===q.chose?' badc':'')):''}" data-act="opt" data-j="${j}" ${q.locked?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'';
-  app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="home" aria-label="กลับแผนที่">×</button><div class="prog"><i style="width:${pct}%"></i></div><div class="hearts">${[0,1,2].map(n=>HEART(n<run.hearts)).join('')}</div></div>
+  app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="home" aria-label="กลับแผนที่">×</button><div class="prog"><i style="width:${pct}%"></i></div><div class="hearts">${run.review?'<span class="ask" style="font-size:16px">ทบทวน</span>':[0,1,2].map(n=>HEART(n<run.hearts)).join('')}</div></div>
   <div class="stage"><div class="ask">${q.ask}</div>${body}${opts}</div></div>${q.locked?sheet(q):''}`;
 }
 function sheet(q){
@@ -352,20 +419,32 @@ function sheet(q){
   <div class="row"><button data-act="sayafter">${SPK.replace(/28/g,'22')} ฟังอีกครั้ง</button><button class="pri" data-act="nextq">${end?'ดูผล':'ต่อไป'}</button></div></div></div>`;
 }
 function finish(q,right){
-  q.locked=true;q.right=right;if(!right){run.hearts--;run.wrong++}
+  q.locked=true;q.right=right;if(!right){if(!run.review)run.hearts--;run.wrong++}
+  noteAnswer(q,right);
   sfx(right);quizView();
   say(q.after||q.x[0]);
 }
+function celBlock(p,cel){return cel?`<div class="cel">${FLAME(true)}<span>ภารกิจวันนี้สำเร็จ ไฟต่อเนื่อง ${p.streak.n} วัน</span></div>`:''}
 function doneView(){
-  const p=P(),ok=run.hearts>0,st=ok?(run.wrong===0?3:run.wrong===1?2:1):0;
-  if(st>(p.stars[run.i]||0)){p.stars[run.i]=st;save()}
+  const p=fix(P());
+  if(run.review){
+    const n=run.qs.length,good=n-run.wrong,cel=checkDay(p),left=dueKeys(p).length;save();
+    app.innerHTML=`<div class="wrap"><div class="res">${OWL('happy')}<h2>ทบทวนเสร็จแล้ว</h2>
+    <p>ตอบถูก ${good} จาก ${n} คำ${run.wrong?' คำที่ยังผิดจะกลับมาให้ทบทวนพรุ่งนี้':' คำที่ตอบถูกจะกลับมาอีกครั้งในอีกไม่กี่วัน เพื่อให้จำได้นาน'}</p>${celBlock(p,cel)}
+    <div class="row">${left?`<button class="pri" data-act="review">ทบทวนต่ออีก ${left} คำ</button>`:''}<button class="sec" data-act="home">กลับแผนที่</button></div></div></div>`;
+    window.scrollTo(0,0);return;
+  }
+  const ok=run.hearts>0,st=ok?(run.wrong===0?3:run.wrong===1?2:1):0;
+  if(st>(p.stars[run.i]||0))p.stars[run.i]=st;
+  if(ok)p.day.passed++;
+  const cel=checkDay(p);save();
   const hasNext=run.i<LV.length-1;
   app.innerHTML=`<div class="wrap"><div class="res">${OWL(ok?'happy':'sad')}
   <h2>${ok?(st===3?'สุดยอด ได้ 3 ดาว':'ผ่านด่านแล้ว'):'หัวใจหมดแล้ว'}</h2>
   <div class="bigstars">${[1,2,3].map(n=>STAR(n<=st,52)).join('')}</div>
   <p>${ok?`ตอบผิด ${run.wrong} ข้อ${st<3?' ลองเล่นอีกครั้งเพื่อเก็บดาวให้ครบ':''}`:'ไม่เป็นไร ลองดูบัตรคำอีกรอบแล้วเล่นใหม่นะ'}</p>
   <div class="row">${ok&&hasNext?`<button class="pri" data-act="play" data-i="${run.i+1}">ด่านต่อไป</button>`:''}<button class="sec" data-act="play" data-i="${run.i}">เล่นอีกครั้ง</button><button class="sec" data-act="home">กลับแผนที่</button></div>
-  ${ok&&!hasNext?'<p>ผ่านครบทุกเกาะแล้ว เก่งมาก</p>':''}</div></div>`;
+  ${celBlock(p,cel)}${ok&&!hasNext?'<p>ผ่านครบทุกเกาะแล้ว เก่งมาก</p>':''}</div></div>`;
   window.scrollTo(0,0);
 }
 
@@ -403,6 +482,7 @@ document.addEventListener('click',e=>{
   case 'book':bookView(+b.dataset.w);break;
   case 'bsay':{const x=W[+b.dataset.w].w[+b.dataset.n];say(x[0]+'. '+x[2]);break}
   case 'play':play(+b.dataset.i);window.scrollTo(0,0);break;
+  case 'review':review();window.scrollTo(0,0);break;
   case 'home':try{speechSynthesis.cancel()}catch(_){}mapView();break;
   case 'sayw':say(run.words[run.card][0]);break;
   case 'sayslow':say(run.words[run.card][0],true);break;
@@ -428,6 +508,7 @@ function start(d){
   S=(d&&d.S)||load()||{players:[{name:'ผู้เล่น 1',stars:[]}],cur:0,slow:false,sfx:true};
   if(!S.players||!S.players.length)S.players=[{name:'ผู้เล่น 1',stars:[]}];
   if(S.cur>=S.players.length)S.cur=0;
+  S.players.forEach(fix);
   window.claude?.hot?.snapshot?.(()=>({S}));
   mapView();
 }
