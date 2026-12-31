@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เกาะคำศัพท์</title>
-<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาอังกฤษแบบผ่านด่านสำหรับเด็กประถมและครอบครัว เล่นบนมือถือได้ ผู้เล่นเดินทางผ่าน 8 เกาะ 24 ด่าน ดูบัตรคำ ฟังเสียงอ่านคำและประโยค แล้วตอบคำถามแบบฟังเลือกคำ แปลความหมาย สะกดคำ เติมคำ และเรียงประโยค มีภารกิจรายวันกับไฟต่อเนื่อง และรอบทบทวนคำที่เคยตอบผิดในวันถัดไป มีหัวใจ ดาว และนกฮูกเป็นตัวนำทาง คล้ายแอปเรียนภาษาแบบเกม">
+<meta name="claude:search" content="เกมฝึกคำศัพท์ภาษาอังกฤษแบบผ่านด่านสำหรับเด็กประถมและครอบครัว เล่นบนมือถือได้ มี 4 ระดับความยาก ตั้งแต่ประถมจนถึงผู้ใหญ่ รวม 20 เกาะ 60 ด่าน ผู้เล่นเดินทางผ่านเกาะต่างๆ ดูบัตรคำ ฟังเสียงอ่านคำและประโยค แล้วตอบคำถามแบบฟังเลือกคำ แปลความหมาย สะกดคำ เติมคำ และเรียงประโยค มีภารกิจรายวันกับไฟต่อเนื่อง และรอบทบทวนคำที่เคยตอบผิดในวันถัดไป มีหัวใจ ดาว และนกฮูกเป็นตัวนำทาง คล้ายแอปเรียนภาษาแบบเกม">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +53,11 @@ svg{display:block}
 .stars{display:flex;gap:2px;height:18px}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .foot{color:var(--soft);font-size:14px;text-align:center;padding:10px 0 30px}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 4px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:var(--card);box-shadow:0 3px 0 var(--line);line-height:1.2}
+.tb b{font-weight:500;font-size:17px}.tb span{font-family:Sarabun,sans-serif;font-size:13px;color:var(--soft);text-align:center}
+.tb.on{background:var(--sea);color:#fff;box-shadow:0 3px 0 var(--deep)}.tb.on span{color:#e0fbfb}
+@media(max-width:420px){.tb span{display:none}}
 .daily{background:var(--card);border-radius:22px;margin:14px 0;padding:16px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:12px}
 .dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .dh h2{font-size:22px;line-height:1.1}.dh p{color:var(--soft);font-size:15px}
@@ -221,7 +226,145 @@ const W=[
 ['hungry','หิว','I am hungry. Let\'s eat!','ฉันหิวแล้ว ไปกินข้าวกันเถอะ'],
 ['excited','ตื่นเต้น','We are excited about the school trip.','เราตื่นเต้นกับทัศนศึกษาของโรงเรียน']]}
 ];
+W.forEach(w=>{w.t=0});
+const TIERS=[{n:'ป.5',d:'ประถมปลาย'},{n:'ม.ต้น',d:'มัธยมต้น'},{n:'ม.ปลาย',d:'มัธยมปลาย'},{n:'ผู้ใหญ่',d:'ชีวิตประจำวันและที่ทำงาน'}];
+W.push(
+{t:1,n:'การเดินทาง',e:'Travel',c:'#1c7ed6',w:[
+['airport','สนามบิน','We arrived at the airport two hours early.','เรามาถึงสนามบินก่อนเวลาสองชั่วโมง'],
+['passport','หนังสือเดินทาง','Don\'t forget your passport.','อย่าลืมหนังสือเดินทางนะ'],
+['luggage','กระเป๋าเดินทาง / สัมภาระ','My luggage is too heavy.','สัมภาระของฉันหนักเกินไป'],
+['ticket','ตั๋ว','I bought a train ticket online.','ฉันซื้อตั๋วรถไฟทางออนไลน์'],
+['journey','การเดินทาง (ระยะไกล)','The journey to Chiang Mai takes ten hours.','การเดินทางไปเชียงใหม่ใช้เวลาสิบชั่วโมง'],
+['hotel','โรงแรม','Our hotel is near the beach.','โรงแรมของเราอยู่ใกล้ชายหาด'],
+['map','แผนที่','Let\'s check the map before we go.','มาดูแผนที่ก่อนออกเดินทางกันเถอะ'],
+['tourist','นักท่องเที่ยว','A tourist asked me for directions.','นักท่องเที่ยวคนหนึ่งถามทางฉัน'],
+['delay','ความล่าช้า','There is a delay because of the storm.','มีความล่าช้าเพราะพายุ'],
+['souvenir','ของที่ระลึก','I bought a souvenir for my mom.','ฉันซื้อของที่ระลึกให้แม่']]},
+{t:1,n:'สุขภาพและร่างกาย',e:'Health',c:'#e03131',w:[
+['headache','อาการปวดหัว','I have a headache today.','วันนี้ฉันปวดหัว'],
+['fever','ไข้','She has a high fever.','เธอมีไข้สูง'],
+['medicine','ยา','Take this medicine after meals.','กินยานี้หลังอาหาร'],
+['exercise','ออกกำลังกาย','I exercise every morning.','ฉันออกกำลังกายทุกเช้า'],
+['healthy','มีสุขภาพดี','Fruit keeps you healthy.','ผลไม้ช่วยให้สุขภาพดี'],
+['injury','การบาดเจ็บ','He had a knee injury from football.','เขาบาดเจ็บที่เข่าจากการเล่นฟุตบอล'],
+['dentist','หมอฟัน','I visit the dentist twice a year.','ฉันไปหาหมอฟันปีละสองครั้ง'],
+['stomach','ท้อง / กระเพาะ','My stomach hurts.','ฉันปวดท้อง'],
+['sleepy','ง่วงนอน','I feel sleepy after lunch.','ฉันรู้สึกง่วงหลังอาหารกลางวัน'],
+['recover','หายป่วย / ฟื้นตัว','I hope you recover soon.','ขอให้หายป่วยเร็วๆ นะ']]},
+{t:1,n:'เทคโนโลยี',e:'Technology',c:'#5f3dc4',w:[
+['computer','คอมพิวเตอร์','I use a computer for homework.','ฉันใช้คอมพิวเตอร์ทำการบ้าน'],
+['password','รหัสผ่าน','Never share your password.','อย่าบอกรหัสผ่านให้ใครรู้'],
+['download','ดาวน์โหลด','You can download the app for free.','ดาวน์โหลดแอปนี้ได้ฟรี'],
+['screen','หน้าจอ','The screen is too bright.','หน้าจอสว่างเกินไป'],
+['battery','แบตเตอรี่','My phone battery is low.','แบตเตอรี่โทรศัพท์ของฉันใกล้หมด'],
+['message','ข้อความ','I sent a message to my friend.','ฉันส่งข้อความหาเพื่อน'],
+['internet','อินเทอร์เน็ต','The internet is slow today.','วันนี้อินเทอร์เน็ตช้า'],
+['website','เว็บไซต์','This website has free games.','เว็บไซต์นี้มีเกมฟรี'],
+['keyboard','แป้นพิมพ์','Some keys on my keyboard are broken.','ปุ่มบางปุ่มบนแป้นพิมพ์ของฉันเสีย'],
+['video','วิดีโอ','We watched a video about space.','เราดูวิดีโอเกี่ยวกับอวกาศ']]},
+{t:1,n:'ธรรมชาติและสิ่งแวดล้อม',e:'Nature and environment',c:'#2b8a3e',w:[
+['forest','ป่า','Many animals live in the forest.','สัตว์หลายชนิดอาศัยอยู่ในป่า'],
+['river','แม่น้ำ','The river is very long.','แม่น้ำสายนี้ยาวมาก'],
+['mountain','ภูเขา','We climbed a mountain last year.','เราปีนภูเขาเมื่อปีที่แล้ว'],
+['plastic','พลาสติก','Please use less plastic.','ช่วยกันใช้พลาสติกให้น้อยลง'],
+['pollution','มลพิษ','Air pollution is bad for our health.','มลพิษทางอากาศไม่ดีต่อสุขภาพ'],
+['recycle','รีไซเคิล','We recycle bottles at school.','เรารีไซเคิลขวดที่โรงเรียน'],
+['island','เกาะ','Phuket is a beautiful island.','ภูเก็ตเป็นเกาะที่สวยงาม'],
+['earthquake','แผ่นดินไหว','The earthquake shook the building.','แผ่นดินไหวทำให้ตึกสั่น'],
+['flood','น้ำท่วม','The flood closed many roads.','น้ำท่วมทำให้ถนนหลายสายปิด'],
+['environment','สิ่งแวดล้อม','We must protect the environment.','เราต้องปกป้องสิ่งแวดล้อม']]},
+{t:2,n:'การเรียนและอนาคต',e:'Education and future',c:'#1971c2',w:[
+['university','มหาวิทยาลัย','She wants to study at a university abroad.','เธออยากเรียนมหาวิทยาลัยที่ต่างประเทศ'],
+['scholarship','ทุนการศึกษา','He won a scholarship to study medicine.','เขาได้ทุนการศึกษาไปเรียนแพทย์'],
+['knowledge','ความรู้','Reading increases your knowledge.','การอ่านช่วยเพิ่มความรู้'],
+['experience','ประสบการณ์','Volunteering gave me useful experience.','งานอาสาสมัครให้ประสบการณ์ที่มีประโยชน์กับฉัน'],
+['goal','เป้าหมาย','My goal is to become a teacher.','เป้าหมายของฉันคือการเป็นครู'],
+['achieve','ทำได้สำเร็จ / บรรลุ','You can achieve your dream if you try.','ถ้าพยายาม เธอจะทำความฝันได้สำเร็จ'],
+['improve','พัฒนา / ทำให้ดีขึ้น','I practice every day to improve my English.','ฉันฝึกทุกวันเพื่อพัฒนาภาษาอังกฤษ'],
+['research','การวิจัย / การค้นคว้า','Scientists do research to find new medicines.','นักวิทยาศาสตร์ทำวิจัยเพื่อค้นหายาใหม่'],
+['opportunity','โอกาส','This is a great opportunity for you.','นี่คือโอกาสที่ดีสำหรับเธอ'],
+['graduate','เรียนจบ','My sister will graduate next year.','พี่สาวของฉันจะเรียนจบปีหน้า']]},
+{t:2,n:'สังคมและข่าวสาร',e:'Society and news',c:'#c2255c',w:[
+['government','รัฐบาล','The government built a new hospital.','รัฐบาลสร้างโรงพยาบาลแห่งใหม่'],
+['population','ประชากร','The population of this city is growing.','ประชากรของเมืองนี้กำลังเพิ่มขึ้น'],
+['culture','วัฒนธรรม','Thai culture is famous for its food.','วัฒนธรรมไทยมีชื่อเสียงเรื่องอาหาร'],
+['tradition','ประเพณี','Songkran is an important tradition.','สงกรานต์เป็นประเพณีที่สำคัญ'],
+['community','ชุมชน','Our community cleans the park every month.','ชุมชนของเราทำความสะอาดสวนสาธารณะทุกเดือน'],
+['volunteer','อาสาสมัคร / เป็นอาสา','I volunteer at the animal shelter.','ฉันเป็นอาสาสมัครที่ศูนย์พักพิงสัตว์'],
+['economy','เศรษฐกิจ','Tourism helps the economy.','การท่องเที่ยวช่วยเศรษฐกิจ'],
+['election','การเลือกตั้ง','Adults can vote in the election.','ผู้ใหญ่ลงคะแนนในการเลือกตั้งได้'],
+['rights','สิทธิ','Every child has rights.','เด็กทุกคนมีสิทธิ'],
+['article','บทความ','I read an interesting article about space.','ฉันอ่านบทความที่น่าสนใจเกี่ยวกับอวกาศ']]},
+{t:2,n:'นิสัยและอารมณ์',e:'Character and emotions',c:'#e8590c',w:[
+['confident','มั่นใจ','She feels confident before the exam.','เธอรู้สึกมั่นใจก่อนสอบ'],
+['nervous','ประหม่า / กังวล','I get nervous when I speak in public.','ฉันประหม่าเวลาพูดต่อหน้าคนอื่น'],
+['patient','อดทน','Be patient with your little brother.','อดทนกับน้องชายหน่อยนะ'],
+['honest','ซื่อสัตย์','An honest person tells the truth.','คนซื่อสัตย์พูดความจริง'],
+['generous','มีน้ำใจ / ใจกว้าง','My uncle is generous to everyone.','ลุงของฉันมีน้ำใจกับทุกคน'],
+['curious','อยากรู้อยากเห็น','Children are curious about everything.','เด็กๆ อยากรู้อยากเห็นไปทุกเรื่อง'],
+['responsible','มีความรับผิดชอบ','He is responsible for feeding the dog.','เขารับผิดชอบเรื่องให้อาหารสุนัข'],
+['disappointed','ผิดหวัง','I was disappointed with my score.','ฉันผิดหวังกับคะแนนของตัวเอง'],
+['grateful','ซาบซึ้งใจ / ขอบคุณ','I am grateful for your help.','ฉันซาบซึ้งในความช่วยเหลือของคุณ'],
+['embarrassed','อาย / เขิน','I felt embarrassed when I fell down.','ฉันรู้สึกอายตอนที่ล้มลง']]},
+{t:2,n:'วิทยาศาสตร์',e:'Science',c:'#0c8599',w:[
+['planet','ดาวเคราะห์','Mars is a red planet.','ดาวอังคารเป็นดาวเคราะห์สีแดง'],
+['energy','พลังงาน','Solar energy comes from the sun.','พลังงานแสงอาทิตย์มาจากดวงอาทิตย์'],
+['experiment','การทดลอง','We did an experiment in the lab.','เราทำการทดลองในห้องแล็บ'],
+['oxygen','ออกซิเจน','Plants give us oxygen.','พืชให้ออกซิเจนกับเรา'],
+['temperature','อุณหภูมิ','The temperature is 35 degrees today.','วันนี้อุณหภูมิ 35 องศา'],
+['gravity','แรงโน้มถ่วง','Gravity pulls things down.','แรงโน้มถ่วงดึงสิ่งของลงมา'],
+['discover','ค้นพบ','Scientists discover new animals every year.','นักวิทยาศาสตร์ค้นพบสัตว์ชนิดใหม่ทุกปี'],
+['invent','ประดิษฐ์','I want to invent a flying car.','ฉันอยากประดิษฐ์รถที่บินได้'],
+['climate','ภูมิอากาศ','The climate is changing quickly.','ภูมิอากาศกำลังเปลี่ยนแปลงอย่างรวดเร็ว'],
+['solution','ทางออก / วิธีแก้ปัญหา','We need a solution to this problem.','เราต้องหาทางแก้ปัญหานี้']]},
+{t:3,n:'ที่ทำงาน',e:'At work',c:'#364fc7',w:[
+['meeting','การประชุม','The meeting starts at ten.','การประชุมเริ่มสิบโมง'],
+['deadline','กำหนดส่ง','The deadline for this report is Friday.','กำหนดส่งรายงานนี้คือวันศุกร์'],
+['colleague','เพื่อนร่วมงาน','My colleague helped me with the project.','เพื่อนร่วมงานช่วยฉันทำโปรเจกต์'],
+['schedule','ตารางเวลา / กำหนดการ','Let me check my schedule.','ขอดูตารางเวลาของฉันก่อนนะ'],
+['salary','เงินเดือน','Her salary is paid every month.','เธอได้รับเงินเดือนทุกเดือน'],
+['manager','ผู้จัดการ','Please ask the manager first.','กรุณาถามผู้จัดการก่อน'],
+['interview','การสัมภาษณ์','I have a job interview tomorrow.','พรุ่งนี้ฉันมีสัมภาษณ์งาน'],
+['presentation','การนำเสนอ','She gave a great presentation.','เธอนำเสนองานได้ยอดเยี่ยม'],
+['customer','ลูกค้า','The customer wants to talk to you.','ลูกค้าอยากคุยกับคุณ'],
+['department','แผนก','He works in the sales department.','เขาทำงานในแผนกขาย']]},
+{t:3,n:'อีเมลและการติดต่อ',e:'Email and communication',c:'#5c940d',w:[
+['attach','แนบ (ไฟล์)','Please attach the file to the email.','กรุณาแนบไฟล์มากับอีเมล'],
+['reply','ตอบกลับ','I will reply to your email today.','ฉันจะตอบอีเมลของคุณวันนี้'],
+['confirm','ยืนยัน','Can you confirm the meeting time?','ช่วยยืนยันเวลาประชุมได้ไหม'],
+['request','คำขอ','We received your request.','เราได้รับคำขอของคุณแล้ว'],
+['urgent','ด่วน','This is an urgent matter.','นี่เป็นเรื่องด่วน'],
+['available','ว่าง (มีเวลา)','Are you available on Monday?','คุณว่างวันจันทร์ไหม'],
+['appointment','การนัดหมาย','I made an appointment with the doctor.','ฉันนัดหมายกับหมอไว้แล้ว'],
+['cancel','ยกเลิก','We had to cancel the trip.','เราต้องยกเลิกทริป'],
+['postpone','เลื่อนออกไป','Let\'s postpone the meeting until next week.','เลื่อนประชุมไปสัปดาห์หน้ากันเถอะ'],
+['feedback','คำติชม / ความคิดเห็น','Thank you for your feedback.','ขอบคุณสำหรับคำติชม']]},
+{t:3,n:'เงินและการซื้อของ',e:'Money and shopping',c:'#f08c00',w:[
+['discount','ส่วนลด','Students get a ten percent discount.','นักเรียนได้ส่วนลดสิบเปอร์เซ็นต์'],
+['receipt','ใบเสร็จ','Please keep your receipt.','กรุณาเก็บใบเสร็จไว้'],
+['budget','งบประมาณ','Our budget for the trip is small.','งบประมาณทริปของเรามีไม่มาก'],
+['expensive','แพง','This bag is too expensive.','กระเป๋าใบนี้แพงเกินไป'],
+['cheap','ราคาถูก','The food here is cheap and good.','อาหารที่นี่ราคาถูกและอร่อย'],
+['bill','บิล / ใบแจ้งค่าใช้จ่าย','Can I have the bill, please?','ขอบิลด้วยครับ'],
+['refund','เงินคืน','I asked the shop for a refund.','ฉันขอเงินคืนจากร้าน'],
+['save','ออม / ประหยัด','I save some money every month.','ฉันออมเงินไว้บ้างทุกเดือน'],
+['cash','เงินสด','Do you accept cash?','ร้านนี้รับเงินสดไหม'],
+['delivery','การจัดส่ง','Delivery takes three days.','การจัดส่งใช้เวลาสามวัน']]},
+{t:3,n:'บ้านและชีวิตประจำวัน',e:'Home and daily life',c:'#9c36b5',w:[
+['neighbor','เพื่อนบ้าน','Our neighbor has a friendly cat.','เพื่อนบ้านของเรามีแมวที่เป็นมิตร'],
+['rent','เช่า / ค่าเช่า','We rent a small apartment.','เราเช่าอพาร์ตเมนต์เล็กๆ'],
+['traffic','การจราจร','The traffic is terrible this morning.','เช้านี้รถติดมาก'],
+['repair','ซ่อม','The mechanic will repair my car.','ช่างจะซ่อมรถให้ฉัน'],
+['laundry','ผ้าที่ต้องซัก / การซักผ้า','I do the laundry on Sunday.','ฉันซักผ้าวันอาทิตย์'],
+['groceries','ของกินของใช้ในบ้าน','I buy groceries at the supermarket.','ฉันซื้อของกินของใช้ที่ซูเปอร์มาร์เก็ต'],
+['appliance','เครื่องใช้ไฟฟ้า','This new appliance uses less power.','เครื่องใช้ไฟฟ้าเครื่องใหม่นี้กินไฟน้อยกว่า'],
+['insurance','ประกัน','We need travel insurance for this trip.','ทริปนี้เราต้องทำประกันการเดินทาง'],
+['commute','การเดินทางไปทำงาน','My commute takes one hour.','การเดินทางไปทำงานของฉันใช้เวลาหนึ่งชั่วโมง'],
+['electricity','ไฟฟ้า','We use a lot of electricity in summer.','หน้าร้อนเราใช้ไฟฟ้าเยอะ']]}
+);
+const TSTART=TIERS.map((_,t)=>W.findIndex(w=>w.t===t));
 const LV=[];W.forEach((w,wi)=>[0,1,2].forEach(k=>LV.push({wi,k})));
+const firstOfTier=i=>i===0||W[LV[i].wi].t!==W[LV[i-1].wi].t;
 const KEY='wordquest-v1';
 const app=document.getElementById('app'),ov=document.getElementById('ov'),wn=document.getElementById('warn');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,6 +386,7 @@ function fix(p){
   if(!p.miss||typeof p.miss!=='object')p.miss={};
   for(const k of Object.keys(p.miss))if(!byKey(k))delete p.miss[k];
   if(!p.streak)p.streak={n:0,last:'',best:0};
+  if(!(p.tier>=0&&p.tier<TIERS.length))p.tier=0;
   if(!p.day||p.day.date!==today())p.day={date:today(),correct:0,passed:0,done:false};
   return p;
 }
@@ -323,15 +467,16 @@ let ac=null;
 function sfx(good){if(!S.sfx)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(good?[660,990]:[330,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t0+i*.11);g.gain.exponentialRampToValueAtTime(.001,t0+i*.11+.18);o.connect(g).connect(ac.destination);o.start(t0+i*.11);o.stop(t0+i*.11+.2)})}catch(e){}}
 
 /* map */
-function totalStars(p){return p.stars.reduce((a,b)=>a+(b||0),0)}
-function unlocked(p,i){return i===0||(p.stars[i-1]||0)>0}
+function tierStars(p,t){return LV.reduce((a,l,i)=>a+(W[l.wi].t===t?(p.stars[i]||0):0),0)}
+const tierLevels=t=>LV.filter(l=>W[l.wi].t===t).length;
+function unlocked(p,i){return firstOfTier(i)||(p.stars[i-1]||0)>0}
 function mapView(){
   run=null;
-  const p=fix(P()),ms=missions(p),sn=streakNow(p),due=dueKeys(p).length,later=Object.keys(p.miss).length-due,next=LV.findIndex((l,i)=>unlocked(p,i)&&!(p.stars[i]>0));
+  const p=fix(P()),ms=missions(p),sn=streakNow(p),due=dueKeys(p).length,later=Object.keys(p.miss).length-due,next=LV.findIndex((l,i)=>W[l.wi].t===p.tier&&unlocked(p,i)&&!(p.stars[i]>0));
   app.innerHTML=`<section class="hero"><div class="wrap">
   <div><div class="players">${S.players.map((x,i)=>`<button class="chip${i===S.cur?' on':''}" data-act="pick" data-i="${i}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="addp">+ เพิ่มผู้เล่น</button></div>
   <h1>เกาะคำศัพท์</h1><p>ผ่านด่านไปทีละเกาะ ฟัง จำ แล้วตอบให้ถูก</p>
-  <div class="tally">${STAR(1,24)} ${totalStars(p)} / ${LV.length*3} ดาว</div></div>
+  <div class="tally">${STAR(1,24)} ${tierStars(p,p.tier)} / ${tierLevels(p.tier)*3} ดาว ระดับ${TIERS[p.tier].n}</div></div>
   ${OWL('happy')}</div>
   <svg class="wave" viewBox="0 0 400 34" preserveAspectRatio="none"><path d="M0 14 Q50 30 100 14 T200 14 T300 14 T400 14 V34 H0Z" fill="var(--bg)"/></svg></section>
   <div class="wrap">
@@ -339,7 +484,8 @@ function mapView(){
   <section class="daily"><div class="dh"><div class="flame">${FLAME(sn>0)}<span>${sn}</span></div><div><h2>ภารกิจวันนี้</h2><p>${p.day.done?`ทำครบแล้ว ไฟต่อเนื่อง ${sn} วัน พรุ่งนี้มาต่อไฟกันนะ`:sn?`ทำให้ครบ 3 ข้อเพื่อต่อไฟเป็น ${p.streak.last===today()?sn:sn+1} วัน`:'ทำให้ครบ 3 ข้อเพื่อจุดไฟวันแรก'}${p.streak.best>1?` · สถิติสูงสุด ${p.streak.best} วัน`:''}</p></div></div>
   <ul class="ms">${ms.map(m=>`<li class="${m.v>=m.m?'ok':''}"><span class="ck">${m.v>=m.m?CHECK:''}</span><span>${m.t}</span><small>${m.m>1?m.v+'/'+m.m:''}</small></li>`).join('')}</ul>
   ${due?`<button class="pri" data-act="review">ทบทวนคำที่ตอบผิด ${due} คำ</button>`:''}${later>0?`<p class="note">มีคำที่ตอบผิดรอทบทวนวันหลังอีก ${later} คำ</p>`:''}</section>
-  ${W.map((w,wi)=>`<section class="isle" style="--c:${w.c}"><div class="ih"><div><h2>เกาะ${wi+1} ${w.n}</h2><p>${w.e}</p></div><button data-act="book" data-w="${wi}">ดูคำศัพท์</button></div>
+  <div class="tiers" role="tablist" aria-label="ระดับความยาก">${TIERS.map((x,t)=>`<button class="tb${t===p.tier?' on':''}" role="tab" aria-selected="${t===p.tier}" data-act="tier" data-t="${t}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div>
+  ${W.map((w,wi)=>w.t!==p.tier?'':`<section class="isle" style="--c:${w.c}"><div class="ih"><div><h2>เกาะ${wi-TSTART[w.t]+1} ${w.n}</h2><p>${w.e}</p></div><button data-act="book" data-w="${wi}">ดูคำศัพท์</button></div>
   <div class="path">${[0,1,2].map(k=>{const i=wi*3+k,u=unlocked(p,i),st=p.stars[i]||0;return `<button class="node${u?'':' lock'}${i===next?' next':''}" data-act="play" data-i="${i}" ${u?'':'disabled'} aria-label="ด่าน ${i+1}"><span class="dot">${u?(k===2?'บอส':k+1):'<svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>'}</span><span class="stars">${[1,2,3].map(n=>STAR(n<=st)).join('')}</span><small>${k===2?'รวม 10 คำ':k===0?'คำ 1–5':'คำ 6–10'}</small></button>`}).join('')}</div></section>`).join('')}
   <p class="foot">ความคืบหน้าเก็บไว้ในเครื่องนี้ ผู้เล่นแต่ละคนมีดาวของตัวเอง</p></div>`;
   window.scrollTo(0,0);
@@ -369,7 +515,7 @@ function learnView(){
 }
 
 /* questions */
-const fit={spell:x=>!/\s/.test(x[0])&&x[0].length<=10,order:x=>x[2].split(' ').length<=8&&x[2].split(' ').length>=3,fill:x=>new RegExp('\\b'+x[0]+'\\b','i').test(x[2])};
+const fit={spell:x=>!/\s/.test(x[0])&&x[0].length<=12,order:x=>x[2].split(' ').length<=9&&x[2].split(' ').length>=3,fill:x=>new RegExp('\\b'+x[0]+'\\b','i').test(x[2])};
 function build(){
   const L=LV[run.i],ws=run.words,all=run.w.w;
   const plan=L.k<2?['listen','en2th','spell','th2en','listen','fill','en2th','spell']:['listen','th2en','spell','fill','order','listen','en2th','spell','fill','order'];
@@ -438,13 +584,13 @@ function doneView(){
   if(st>(p.stars[run.i]||0))p.stars[run.i]=st;
   if(ok)p.day.passed++;
   const cel=checkDay(p);save();
-  const hasNext=run.i<LV.length-1;
+  const hasNext=run.i<LV.length-1&&!firstOfTier(run.i+1);
   app.innerHTML=`<div class="wrap"><div class="res">${OWL(ok?'happy':'sad')}
   <h2>${ok?(st===3?'สุดยอด ได้ 3 ดาว':'ผ่านด่านแล้ว'):'หัวใจหมดแล้ว'}</h2>
   <div class="bigstars">${[1,2,3].map(n=>STAR(n<=st,52)).join('')}</div>
   <p>${ok?`ตอบผิด ${run.wrong} ข้อ${st<3?' ลองเล่นอีกครั้งเพื่อเก็บดาวให้ครบ':''}`:'ไม่เป็นไร ลองดูบัตรคำอีกรอบแล้วเล่นใหม่นะ'}</p>
   <div class="row">${ok&&hasNext?`<button class="pri" data-act="play" data-i="${run.i+1}">ด่านต่อไป</button>`:''}<button class="sec" data-act="play" data-i="${run.i}">เล่นอีกครั้ง</button><button class="sec" data-act="home">กลับแผนที่</button></div>
-  ${celBlock(p,cel)}${ok&&!hasNext?'<p>ผ่านครบทุกเกาะแล้ว เก่งมาก</p>':''}</div></div>`;
+  ${celBlock(p,cel)}${ok&&!hasNext?`<p>ผ่านครบทุกเกาะของระดับ${TIERS[W[LV[run.i].wi].t].n}แล้ว เก่งมาก${W[LV[run.i].wi].t<TIERS.length-1?' ลองระดับถัดไปได้เลย':''}</p>`:''}</div></div>`;
   window.scrollTo(0,0);
 }
 
@@ -474,6 +620,7 @@ document.addEventListener('click',e=>{
   const q=run&&run.qs?run.qs[run.qi]:null;
   switch(a){
   case 'pick':S.cur=+b.dataset.i;save();mapView();break;
+  case 'tier':P().tier=+b.dataset.t;save();mapView();break;
   case 'addp':addView();break;
   case 'delp':delView();break;
   case 'delyes':S.players.splice(S.cur,1);S.cur=0;save();ov.innerHTML='';mapView();break;
